@@ -32,11 +32,11 @@ export default function TopNavbar({
   const initial = (displayName || userEmail || "U").charAt(0).toUpperCase();
 
   return (
-    <header className="h-14 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 sticky top-0 z-30 flex items-center justify-between px-4 sm:px-8 transition-colors">
+    <header className="h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6">
       <div className="flex items-center gap-3">
         <button
           onClick={onOpenMobileSidebar}
-          className="md:hidden p-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          className="md:hidden flex h-11 w-11 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
           aria-label="Open menu"
         >
           <Menu size={18} />
@@ -84,7 +84,7 @@ export default function TopNavbar({
       <div className="flex items-center gap-2.5">
         <button
           onClick={onToggleTheme}
-          className="p-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+          className="flex h-11 w-11 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
           title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
           aria-label="Toggle theme"
         >
@@ -93,7 +93,7 @@ export default function TopNavbar({
 
         <Link
           href="/dashboard/account"
-          className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 flex items-center justify-center text-xs font-bold font-mono ml-1"
+          className="flex h-11 w-11 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs font-bold mono"
           title={userEmail || "Account"}
         >
           {initial}

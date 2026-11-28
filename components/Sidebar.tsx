@@ -29,10 +29,10 @@ export default function Sidebar({
   ];
 
   const content = (
-    <div className="flex flex-col h-full justify-between p-4 bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800 transition-colors">
+    <div className="flex flex-col h-full justify-between p-3 bg-[var(--bg-surface)] border-r border-[var(--border-subtle)]">
       <div>
         {/* Brand Header */}
-        <div className="flex items-center justify-between px-2 py-3 mb-6">
+        <div className="flex items-center justify-between px-2 py-3 mb-5">
           <Link href="/dashboard" className="flex items-center gap-3" onClick={onCloseMobile}>
             <Image
               src="/HV_logo_TM_nobg.png"
@@ -54,7 +54,7 @@ export default function Sidebar({
           {onCloseMobile && (
             <button
               onClick={onCloseMobile}
-              className="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="md:hidden flex h-11 w-11 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
               aria-label="Close menu"
             >
               <X size={18} />
@@ -75,10 +75,10 @@ export default function Sidebar({
                 key={item.path}
                 href={item.path}
                 onClick={onCloseMobile}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`flex min-h-11 items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-150 ${
                   isActive
-                    ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                    ? "bg-[var(--brand-subtle)] text-[var(--brand-primary)] font-semibold"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                 }`}
               >
                 <Icon
@@ -120,14 +120,14 @@ export default function Sidebar({
 
   return (
     <>
-      <aside className="hidden md:block w-60 shrink-0 h-screen sticky top-0">
+      <aside className="hidden md:block w-52 shrink-0 h-screen sticky top-0">
         {content}
       </aside>
 
       {isMobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/60"
             onClick={onCloseMobile}
           />
           <aside className="relative w-64 max-w-[80vw] h-full z-10">{content}</aside>

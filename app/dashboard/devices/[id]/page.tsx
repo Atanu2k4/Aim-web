@@ -43,6 +43,8 @@ import { useAuth } from "@/context/AuthContext";
 import { verifyDeviceOwnership, TimestampValue } from "@/lib/userDevices";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { MetricTile, StatusDot, Toast } from "@/components/ui/Primitives";
+import { freshness, toDate } from "@/lib/presentation";
 import {
   exportCustomReadings,
   exportDailySummariesCsv,
@@ -130,7 +132,7 @@ function MiniBarChart({
   const entries = Object.entries(data).sort((a, b) => Number(a[0]) - Number(b[0]));
   if (entries.length === 0) {
     return (
-      <p className="text-zinc-400 text-sm py-4 text-center font-mono">No data</p>
+      <p className="text-[var(--text-secondary)] text-sm py-4 text-center font-mono">No data</p>
     );
   }
   const max = Math.max(...entries.map(([, v]) => v), 0.001);
@@ -150,7 +152,7 @@ function MiniBarChart({
               style={{ height: `${Math.max(4, (v / max) * 100)}%` }}
               className="w-full bg-emerald-600/80 dark:bg-emerald-500/70 group-hover:bg-emerald-500 rounded-t transition-colors"
             />
-            <span className="text-[10px] text-zinc-400 mt-1 font-mono">{k}</span>
+            <span className="text-[10px] text-[var(--text-secondary)] mt-1 font-mono">{k}</span>
             <div className="absolute -top-7 opacity-0 group-hover:opacity-100 transition-opacity bg-zinc-900 text-white text-xs px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap z-20 font-mono">
               {k}: {v.toFixed(1)}
             </div>
@@ -184,7 +186,7 @@ function SingleDayLineChart({
 
   if (data.length === 0) {
     return (
-      <div className="h-72 flex flex-col items-center justify-center text-zinc-400 text-sm gap-1.5 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg font-mono">
+      <div className="h-72 flex flex-col items-center justify-center text-[var(--text-secondary)] text-sm gap-1.5 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg font-mono">
         <Activity size={24} className="opacity-30" />
         <span>No sensor points recorded for this date</span>
       </div>
@@ -192,12 +194,12 @@ function SingleDayLineChart({
   }
 
   return (
-    <div className="w-full h-80 pt-2">
+    <div className="w-full h-80 pt-2" role="img" aria-label={`${label} trend in ${unit || "units"} over the selected day`}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 10, right: 20, bottom: 25, left: -10 }}>
           <CartesianGrid
             strokeDasharray="2 2"
-            stroke="var(--border-subtle)"
+            stroke="var(--chart-grid)"
             vertical={false}
           />
           <XAxis
@@ -223,6 +225,7 @@ function SingleDayLineChart({
             width={65}
           />
           <RechartsTooltip
+            formatter={(value) => [`${Number(value).toFixed(1)} ${unit || ""}`, label]}
             contentStyle={{
               backgroundColor: "var(--bg-surface)",
               borderColor: "var(--border-subtle)",
@@ -236,10 +239,10 @@ function SingleDayLineChart({
             type="monotone"
             dataKey="value"
             name={label}
-            stroke="#10b981"
-            strokeWidth={2.5}
+            stroke="var(--brand-primary)"
+            strokeWidth={2}
             dot={false}
-            activeDot={{ r: 5, fill: "#10b981", stroke: "#ffffff", strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: "var(--brand-primary)", stroke: "var(--bg-surface)", strokeWidth: 2 }}
             connectNulls
           />
         </LineChart>
@@ -289,6 +292,7 @@ export default function UserDeviceDetailPage() {
   const [exportStart, setExportStart] = useState(selectedDate);
   const [exportEnd, setExportEnd] = useState(selectedDate);
   const [exporting, setExporting] = useState(false);
+  const [toast, setToast] = useState<{ message: string; tone: "info" | "error" }>({ message: "", tone: "info" });
 
   // 1. Verify ownership strictly before subscribing
   useEffect(() => {
@@ -452,21 +456,21 @@ export default function UserDeviceDetailPage() {
   if (!authorized) {
     return (
       <div className="p-8 max-w-xl mx-auto mt-12 text-center space-y-4">
-        <div className="p-8 rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-white dark:bg-zinc-900 space-y-4">
+        <div className="panel p-6 space-y-4">
           <div className="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
             <ShieldAlert size={24} />
           </div>
           <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
             Access Denied
           </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="text-sm text-zinc-500 dark:text-[var(--text-secondary)]">
             Device <code className="font-mono font-semibold">{id}</code> is not
             assigned to your account. You can only view devices registered under
             your profile.
           </p>
           <button
             onClick={() => router.push("/dashboard")}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--brand-primary)] hover:bg-[var(--brand-hover)] text-white dark:text-[#111713] text-sm font-semibold transition cursor-pointer"
           >
             <ArrowLeft size={16} /> Back to My Dashboard
           </button>
@@ -498,8 +502,19 @@ export default function UserDeviceDetailPage() {
   const activeMetricMeta =
     METRIC_OPTIONS.find((m) => m.key === selectedMetric) || METRIC_OPTIONS[0];
 
+  const trendFor = (key: MetricKey) => {
+    const latestTime = toDate(liveLatest?.updatedAt);
+    const readingTime = readings[0]?.ts?.toDate();
+    if (!latestTime || !readingTime || Math.abs(latestTime.getTime() - readingTime.getTime()) > 15 * 60 * 1000) return undefined;
+    const current = liveLatest?.[key];
+    const previous = readings[1]?.[key];
+    if (current === undefined || previous === undefined || !Number.isFinite(Number(current)) || !Number.isFinite(Number(previous))) return undefined;
+    const delta = Number(current) - Number(previous);
+    return `${delta > 0 ? "↑" : delta < 0 ? "↓" : "→"} ${Math.abs(delta).toFixed(key === "ph" ? 2 : 1)} vs previous`;
+  };
+
   return (
-    <div className="p-5 sm:p-8 lg:p-10 max-w-7xl mx-auto space-y-6">
+    <div className="page-shell space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
         <div className="space-y-1">
@@ -510,21 +525,14 @@ export default function UserDeviceDetailPage() {
             <ArrowLeft size={14} /> Back to My Devices
           </Link>
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
+            <h1 className="text-xl sm:text-[28px] font-semibold mono tracking-tight text-zinc-900 dark:text-zinc-100">
               {id}
             </h1>
-            <Badge variant={isOnline ? "online" : "offline"}>
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  isOnline ? "bg-emerald-500" : "bg-rose-500"
-                }`}
-              />
-              {isOnline ? "Online" : "Offline"}
-            </Badge>
+            <StatusDot status={isOnline ? "online" : "offline"} />
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-500 dark:text-[var(--text-secondary)]">
             <span className="inline-flex items-center gap-1">
-              <Clock size={13} /> Last updated: {fmtTs(lastOnline)}
+              <Clock size={13} /> Last seen {freshness(lastOnline).label}
             </span>
             {live.latitude !== undefined && live.longitude !== undefined && (
               <span className="inline-flex items-center gap-1 font-mono">
@@ -538,74 +546,28 @@ export default function UserDeviceDetailPage() {
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => setExportOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[var(--brand-primary)] hover:bg-[var(--brand-hover)] text-white dark:text-[#111713] text-sm font-semibold transition-colors cursor-pointer"
           >
             <Download size={15} /> Export CSV
           </button>
         </div>
       </div>
 
-      {/* Live Telemetry Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-        <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-          <div className="flex items-center gap-1 text-xs text-zinc-400">
-            <Thermometer size={13} /> Temp
-          </div>
-          <div className="text-xl font-bold font-mono mt-1">
-            {fmt(live.temperature, 1, "°C")}
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-          <div className="flex items-center gap-1 text-xs text-zinc-400">
-            <Droplets size={13} /> Moisture
-          </div>
-          <div className="text-xl font-bold font-mono mt-1">
-            {fmt(live.moisture, 1, "%")}
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-          <div className="flex items-center gap-1 text-xs text-zinc-400">
-            <FlaskConical size={13} /> pH
-          </div>
-          <div className="text-xl font-bold font-mono mt-1">{fmt(live.ph, 2)}</div>
-        </div>
-
-        <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-          <div className="flex items-center gap-1 text-xs text-zinc-400">
-            <Zap size={13} /> EC
-          </div>
-          <div className="text-xl font-bold font-mono mt-1">{fmt(live.ec, 0)}</div>
-        </div>
-
-        <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-          <div className="text-xs text-zinc-400">Nitrogen (N)</div>
-          <div className="text-xl font-bold font-mono mt-1">{fmt(live.n, 0)}</div>
-        </div>
-
-        <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-          <div className="text-xs text-zinc-400">Phosphorus (P)</div>
-          <div className="text-xl font-bold font-mono mt-1">{fmt(live.p, 0)}</div>
-        </div>
-
-        <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-          <div className="text-xs text-zinc-400">Potassium (K)</div>
-          <div className="text-xl font-bold font-mono mt-1">{fmt(live.k, 0)}</div>
-        </div>
-
-        <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-          <div className="flex items-center gap-1 text-xs text-zinc-400">
-            <Battery size={13} /> Battery
-          </div>
-          <div className="text-xl font-bold font-mono mt-1">
-            {battery !== undefined ? `${battery}%` : "—"}
-          </div>
-        </div>
+      {/* Live telemetry */}
+      {freshness(live.updatedAt ?? lastOnline).stale && <div className="stale-banner" role="status">Sensor data is stale · updated {freshness(live.updatedAt ?? lastOnline).label}</div>}
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--border-subtle)] sm:grid-cols-4">
+        <MetricTile label="Temperature" value={live.temperature} unit="°C" trend={trendFor("temperature")} freshness={"Updated " + freshness(live.updatedAt ?? lastOnline).label} />
+        <MetricTile label="Soil moisture" value={live.moisture} unit="%" trend={trendFor("moisture")} freshness={"Updated " + freshness(live.updatedAt ?? lastOnline).label} />
+        <MetricTile label="pH" value={live.ph} unit="pH" trend={trendFor("ph")} freshness={"Updated " + freshness(live.updatedAt ?? lastOnline).label} />
+        <MetricTile label="EC" value={live.ec} unit="µS/cm" trend={trendFor("ec")} freshness={"Updated " + freshness(live.updatedAt ?? lastOnline).label} />
+        <MetricTile label="Nitrogen" value={live.n} unit="mg/kg" trend={trendFor("n")} freshness={"Updated " + freshness(live.updatedAt ?? lastOnline).label} />
+        <MetricTile label="Phosphorus" value={live.p} unit="mg/kg" trend={trendFor("p")} freshness={"Updated " + freshness(live.updatedAt ?? lastOnline).label} />
+        <MetricTile label="Potassium" value={live.k} unit="mg/kg" trend={trendFor("k")} freshness={"Updated " + freshness(live.updatedAt ?? lastOnline).label} />
+        <MetricTile label="Battery" value={battery} unit="%" freshness={"Updated " + freshness(live.updatedAt ?? lastOnline).label} />
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800">
+      <div role="tablist" aria-label="Device data" className="flex items-center gap-2 overflow-x-auto border-b border-[var(--border-subtle)]">
         {(
           [
             { key: "charts", label: "Charts & Trends" },
@@ -615,6 +577,8 @@ export default function UserDeviceDetailPage() {
         ).map((tab) => (
           <button
             key={tab.key}
+            role="tab"
+            aria-selected={activeTab === tab.key}
             onClick={() => setActiveTab(tab.key)}
             className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
               activeTab === tab.key
@@ -630,27 +594,29 @@ export default function UserDeviceDetailPage() {
       {/* Tab Content */}
       {activeTab === "charts" && (
         <div className="space-y-6">
-          <div className="p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-4">
+          <div className="panel p-4 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                   Daily Sensor Trend
                 </h2>
-                <p className="text-xs text-zinc-400">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Select a date and metric to inspect minute-by-minute readings.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   type="date"
+                  aria-label="Trend date"
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-1.5 text-xs font-mono"
+                  className="control px-3 py-1.5 text-xs font-mono"
                 />
                 <select
+                  aria-label="Trend metric"
                   value={selectedMetric}
                   onChange={(e) => setSelectedMetric(e.target.value as MetricKey)}
-                  className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-1.5 text-xs font-medium"
+                  className="control px-3 py-1.5 text-xs font-medium"
                 >
                   {METRIC_OPTIONS.map((m) => (
                     <option key={m.key} value={m.key}>
@@ -673,13 +639,13 @@ export default function UserDeviceDetailPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+            <div className="panel p-4">
               <MiniBarChart
                 data={monthlyDays}
                 label={`Monthly Daily Averages (${monthlyGraph?.id || "Current Month"})`}
               />
             </div>
-            <div className="p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+            <div className="panel p-4">
               <MiniBarChart
                 data={yearlyMonths}
                 label={`Yearly Monthly Averages (${yearlyGraph?.id || "Current Year"})`}
@@ -690,7 +656,7 @@ export default function UserDeviceDetailPage() {
       )}
 
       {activeTab === "readings" && (
-        <div className="p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-4">
+        <div className="panel p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-semibold">Raw Readings</h2>
             <div className="flex items-center gap-2">
@@ -698,7 +664,7 @@ export default function UserDeviceDetailPage() {
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-1.5 text-xs font-mono"
+                className="control px-3 py-1.5 text-xs font-mono"
               />
               <button
                 onClick={() => setSelectedDate("")}
@@ -707,9 +673,10 @@ export default function UserDeviceDetailPage() {
                 All Dates
               </button>
               <select
+                aria-label="Number of raw readings"
                 value={readingsLimit}
                 onChange={(e) => setReadingsLimit(Number(e.target.value))}
-                className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
+                className="control px-2.5 py-1.5 text-xs"
               >
                 <option value={25}>25 rows</option>
                 <option value={50}>50 rows</option>
@@ -720,22 +687,22 @@ export default function UserDeviceDetailPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs font-mono">
+            <table className="data-table text-xs mono">
               <thead>
                 <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
                   <th className="py-2.5 px-3">Timestamp</th>
-                  <th className="py-2.5 px-3">Temp</th>
-                  <th className="py-2.5 px-3">Moisture</th>
+                  <th className="py-2.5 px-3">Temp (°C)</th>
+                  <th className="py-2.5 px-3">Moisture (%)</th>
                   <th className="py-2.5 px-3">pH</th>
-                  <th className="py-2.5 px-3">EC</th>
-                  <th className="py-2.5 px-3">N / P / K</th>
-                  <th className="py-2.5 px-3">Battery</th>
+                  <th className="py-2.5 px-3">EC (µS/cm)</th>
+                  <th className="py-2.5 px-3">N / P / K (mg/kg)</th>
+                  <th className="py-2.5 px-3">Battery (%)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {readings.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-zinc-400">
+                    <td colSpan={7} className="py-8 text-center text-[var(--text-secondary)]">
                       No readings found.
                     </td>
                   </tr>
@@ -764,32 +731,32 @@ export default function UserDeviceDetailPage() {
 
       {activeTab === "summaries" && (
         <div className="space-y-6">
-          <div className="p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-4">
+          <div className="panel p-4 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold">Daily Summaries</h2>
               <button
-                onClick={() => exportDailySummariesCsv(dailySums, id)}
+                onClick={() => { exportDailySummariesCsv(dailySums, id, message => setToast({ message, tone: "error" })); if (dailySums.length) setToast({ message: "Daily summaries downloaded.", tone: "info" }); }}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 <FileSpreadsheet size={14} /> Export Daily CSV
               </button>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs font-mono">
+              <table className="data-table text-xs mono">
                 <thead>
                   <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
                     <th className="py-2.5 px-3">Date</th>
-                    <th className="py-2.5 px-3">Avg Temp</th>
-                    <th className="py-2.5 px-3">Avg Moisture</th>
+                  <th className="py-2.5 px-3">Avg Temp (°C)</th>
+                  <th className="py-2.5 px-3">Avg Moisture (%)</th>
                     <th className="py-2.5 px-3">Avg pH</th>
-                    <th className="py-2.5 px-3">Avg EC</th>
+                  <th className="py-2.5 px-3">Avg EC (µS/cm)</th>
                     <th className="py-2.5 px-3">Readings</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                   {dailySums.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-zinc-400">
+                      <td colSpan={6} className="py-8 text-center text-[var(--text-secondary)]">
                         No daily summaries available.
                       </td>
                     </tr>
@@ -814,15 +781,15 @@ export default function UserDeviceDetailPage() {
             </div>
           </div>
 
-          <div className="p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-4">
+          <div className="panel p-4 space-y-4">
             <h2 className="text-base font-semibold">Monthly Summaries</h2>
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs font-mono">
+              <table className="data-table text-xs mono">
                 <thead>
                   <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
                     <th className="py-2.5 px-3">Month</th>
-                    <th className="py-2.5 px-3">Avg Temp</th>
-                    <th className="py-2.5 px-3">Avg Moisture</th>
+                    <th className="py-2.5 px-3">Avg Temp (°C)</th>
+                    <th className="py-2.5 px-3">Avg Moisture (%)</th>
                     <th className="py-2.5 px-3">Avg pH</th>
                     <th className="py-2.5 px-3">Readings</th>
                   </tr>
@@ -830,7 +797,7 @@ export default function UserDeviceDetailPage() {
                 <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                   {monthlySums.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-8 text-center text-zinc-400">
+                      <td colSpan={5} className="py-8 text-center text-[var(--text-secondary)]">
                         No monthly summaries available.
                       </td>
                     </tr>
@@ -858,13 +825,14 @@ export default function UserDeviceDetailPage() {
 
       {/* Export Modal */}
       {exportOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div role="dialog" aria-modal="true" aria-label="Export telemetry CSV" className="w-full max-w-md panel p-5 space-y-4 shadow-[var(--shadow-menu)]">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold">Export Telemetry CSV</h3>
               <button
+                aria-label="Close export dialog"
                 onClick={() => setExportOpen(false)}
-                className="p-1 rounded-lg text-zinc-400 hover:text-zinc-600 cursor-pointer"
+                className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-zinc-600 cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -879,7 +847,7 @@ export default function UserDeviceDetailPage() {
                     className={`flex-1 py-2 rounded-lg text-xs font-semibold capitalize border cursor-pointer ${
                       exportType === t
                         ? "bg-emerald-600 text-white border-emerald-600"
-                        : "border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400"
+                        : "border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-[var(--text-secondary)]"
                     }`}
                   >
                     {t}
@@ -897,7 +865,7 @@ export default function UserDeviceDetailPage() {
                       type="date"
                       value={exportStart}
                       onChange={(e) => setExportStart(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs font-mono"
+                      className="w-full control px-3 py-2 text-xs font-mono"
                     />
                   </div>
                   {exportType === "range" && (
@@ -909,7 +877,7 @@ export default function UserDeviceDetailPage() {
                         type="date"
                         value={exportEnd}
                         onChange={(e) => setExportEnd(e.target.value)}
-                        className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs font-mono"
+                        className="w-full control px-3 py-2 text-xs font-mono"
                       />
                     </div>
                   )}
@@ -929,12 +897,12 @@ export default function UserDeviceDetailPage() {
                 onClick={() =>
                   exportCustomReadings(id, exportType, exportStart, exportEnd, {
                     onStart: () => setExporting(true),
-                    onSuccess: () => setExportOpen(false),
-                    onError: () => {},
+                    onSuccess: () => { setExportOpen(false); setToast({ message: "CSV downloaded.", tone: "info" }); },
+                    onError: (err) => setToast({ message: err instanceof Error ? err.message : "Could not export readings.", tone: "error" }),
                     onEnd: () => setExporting(false),
                   })
                 }
-                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-[var(--brand-primary)] hover:bg-[var(--brand-hover)] text-white dark:text-[#111713] text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
                 {exporting ? "Exporting..." : "Download CSV"}
               </button>
@@ -942,6 +910,7 @@ export default function UserDeviceDetailPage() {
           </div>
         </div>
       )}
+      <Toast message={toast.message} tone={toast.tone} onClose={() => setToast({ message: "", tone: "info" })} />
     </div>
   );
 }

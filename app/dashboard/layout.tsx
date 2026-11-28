@@ -2,11 +2,12 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
 import Sidebar from "@/components/Sidebar";
 import TopNavbar from "@/components/TopNavbar";
 import { ShieldAlert, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/Primitives";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 function subscribeTheme(cb: () => void) {
   window.addEventListener("storage", cb);
@@ -63,36 +64,15 @@ export default function DashboardLayout({
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 transition-colors">
-        <div className="flex flex-col items-center gap-4 animate-pulse">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-3 flex items-center justify-center shadow-lg">
-            <Image
-              src="/HV_logo_TM_nobg.png"
-              alt="Harit Vikas Logo"
-              width={40}
-              height={40}
-              className="w-full h-full object-contain"
-              priority
-            />
-          </div>
-          <div className="flex flex-col items-center">
-            <span className="text-sm font-semibold text-slate-800 dark:text-zinc-200">
-              Loading Saaya Portal...
-            </span>
-            <span className="text-xs text-slate-400">
-              Verifying your account & assigned devices
-            </span>
-          </div>
-        </div>
-      </div>
+      <div className="min-h-screen bg-[var(--bg-canvas)] p-4"><div className="mx-auto max-w-6xl space-y-6"><Skeleton className="h-14 w-full" /><Skeleton className="h-8 w-48" /><div className="grid grid-cols-2 gap-2 md:grid-cols-4"><Skeleton className="h-24"/><Skeleton className="h-24"/><Skeleton className="h-24"/><Skeleton className="h-24"/></div><Skeleton className="h-64 w-full"/></div></div>
     );
   }
 
   if (customer?.status && customer.status.toLowerCase() === "inactive") {
     return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-slate-50 dark:bg-zinc-950 p-6">
-        <div className="max-w-md w-full rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-white dark:bg-zinc-900 p-8 text-center space-y-4 shadow-sm">
-          <div className="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+      <div className="min-h-screen w-full flex items-center justify-center bg-[var(--bg-canvas)] p-6">
+        <div className="panel max-w-md w-full p-6 space-y-4">
+          <div className="text-[var(--offline-text)]">
             <ShieldAlert size={24} />
           </div>
           <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
@@ -102,20 +82,17 @@ export default function DashboardLayout({
             Your customer account ({user.email}) is currently marked as inactive. Please
             contact Harit Vikas support to restore access.
           </p>
-          <button
-            onClick={handleLogout}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-semibold hover:opacity-90 transition cursor-pointer"
-          >
+          <Button onClick={handleLogout}>
             <LogOut size={15} />
             Sign Out
-          </button>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex w-full bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 transition-colors">
+    <div className="min-h-screen flex w-full bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <Sidebar
         onLogout={handleLogout}
         userEmail={user.email}

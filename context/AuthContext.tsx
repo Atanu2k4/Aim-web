@@ -18,6 +18,7 @@ interface AuthContextValue {
   devices: UserDeviceSummary[];
   loading: boolean;
   devicesLoading: boolean;
+  devicesError: boolean;
   refreshDevices: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -30,6 +31,7 @@ const AuthContext = createContext<AuthContextValue>({
   devices: [],
   loading: true,
   devicesLoading: false,
+  devicesError: false,
   refreshDevices: async () => {},
   logout: async () => {},
 });
@@ -41,9 +43,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [devices, setDevices] = useState<UserDeviceSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [devicesLoading, setDevicesLoading] = useState(false);
+  const [devicesError, setDevicesError] = useState(false);
 
   const loadUserScope = useCallback(async (firebaseUser: User) => {
     setDevicesLoading(true);
+    setDevicesError(false);
     try {
       const result = await fetchUserDevices(firebaseUser);
       setCustomerId(result.customerId);
@@ -51,6 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setDevices(result.devices);
     } catch (err) {
       console.error("Failed to load user devices:", err);
+      setDevicesError(true);
       setCustomerId(null);
       setCustomer(null);
       setDevices([]);
@@ -96,6 +101,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         devices,
         loading,
         devicesLoading,
+        devicesError,
         refreshDevices,
         logout,
       }}

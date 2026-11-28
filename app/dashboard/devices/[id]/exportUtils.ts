@@ -53,15 +53,13 @@ export const exportCustomReadings = async (
         orderBy("ts", "desc")
       );
     } else {
-      alert("Please select valid dates.");
-      callbacks.onEnd();
+      callbacks.onError(new Error("Please select valid dates."));
       return;
     }
 
     const snap = await getDocs(q);
     if (snap.empty) {
-      alert("No readings found for the selected options.");
-      callbacks.onEnd();
+      callbacks.onError(new Error("No readings found for the selected options."));
       return;
     }
 
@@ -116,7 +114,6 @@ export const exportCustomReadings = async (
     callbacks.onSuccess();
   } catch (err) {
     console.error(err);
-    alert("Error exporting data.");
     callbacks.onError(err);
   } finally {
     callbacks.onEnd();
@@ -139,10 +136,11 @@ export interface DailySummaryExportRow {
 
 export const exportDailySummariesCsv = (
   dailySums: DailySummaryExportRow[],
-  deviceId: string
+  deviceId: string,
+  onError?: (message: string) => void
 ) => {
   if (!dailySums.length) {
-    alert("No daily summaries to export.");
+    onError?.("No daily summaries to export.");
     return;
   }
   const headers = [
