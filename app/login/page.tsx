@@ -35,7 +35,7 @@ export default function LoginPage() {
     finally { setLoading(false); }
   };
   return <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-    <header className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-5"><Image src="/HV_logo_TM_nobg.png" alt="Harit Vikas" width={38} height={38} className="h-9 w-9 object-contain" priority/><div><div className="text-base font-semibold leading-tight">Saaya</div><div className="text-xs muted">Harit Vikas · Customer portal</div></div></header>
+    <header className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-5"><Image src="/HV_logo_TM_nobg.png" alt="Harit Vikas" width={38} height={38} className="h-9 w-9 object-contain" priority/><div><div className="text-base font-semibold leading-tight">AIM</div><div className="text-xs muted">Harit Vikas · Customer portal</div></div></header>
     <main className="flex min-h-[calc(100vh-140px)] items-center justify-center px-4 pb-12"><form onSubmit={handleLogin} className="panel w-full max-w-[420px] p-6 sm:p-8">
       <h1 className="text-xl font-semibold">Sign in</h1><p className="mt-2 text-sm muted">Use your assigned account to view soil sensor data.</p>
       <div className="mt-7 space-y-5">

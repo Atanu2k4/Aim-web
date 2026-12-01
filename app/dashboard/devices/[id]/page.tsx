@@ -139,10 +139,10 @@ function MiniBarChart({
 
   return (
     <div className="space-y-2">
-      <span className="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">
+      <span className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider block">
         {label}
       </span>
-      <div className="flex items-end gap-1.5 h-24 pt-2 border-b border-zinc-200 dark:border-zinc-800">
+      <div className="flex items-end gap-1.5 h-24 pt-2 border-b border-[var(--border-subtle)]">
         {entries.map(([k, v]) => (
           <div
             key={k}
@@ -180,13 +180,13 @@ function SingleDayLineChart({
 
   if (!mounted) {
     return (
-      <div className="h-72 w-full animate-pulse bg-zinc-100 dark:bg-zinc-800 rounded-lg" />
+      <div className="h-72 w-full animate-pulse bg-[var(--bg-muted)] rounded-lg" />
     );
   }
 
   if (data.length === 0) {
     return (
-      <div className="h-72 flex flex-col items-center justify-center text-[var(--text-secondary)] text-sm gap-1.5 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg font-mono">
+      <div className="h-72 flex flex-col items-center justify-center text-[var(--text-secondary)] text-sm gap-1.5 border border-dashed border-[var(--border-subtle)] rounded-lg font-mono">
         <Activity size={24} className="opacity-30" />
         <span>No sensor points recorded for this date</span>
       </div>
@@ -207,7 +207,7 @@ function SingleDayLineChart({
             tick={{
               fill: "var(--chart-axis-text)",
               fontSize: 11,
-              fontFamily: "monospace",
+              fontFamily: "var(--font-sans)",
             }}
             tickLine={false}
             axisLine={{ stroke: "var(--border-subtle)" }}
@@ -217,7 +217,7 @@ function SingleDayLineChart({
             tick={{
               fill: "var(--chart-axis-text)",
               fontSize: 11,
-              fontFamily: "monospace",
+              fontFamily: "var(--font-sans)",
             }}
             tickLine={false}
             axisLine={false}
@@ -232,7 +232,7 @@ function SingleDayLineChart({
               borderRadius: "8px",
               color: "var(--text-primary)",
               fontSize: "12px",
-              fontFamily: "monospace",
+              fontFamily: "var(--font-sans)",
             }}
           />
           <Line
@@ -460,10 +460,10 @@ export default function UserDeviceDetailPage() {
           <div className="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
             <ShieldAlert size={24} />
           </div>
-          <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
+          <h1 className="text-xl font-bold text-[var(--text-primary)]">
             Access Denied
           </h1>
-          <p className="text-sm text-zinc-500 dark:text-[var(--text-secondary)]">
+          <p className="text-sm text-[var(--text-secondary)]">
             Device <code className="font-mono font-semibold">{id}</code> is not
             assigned to your account. You can only view devices registered under
             your profile.
@@ -516,21 +516,21 @@ export default function UserDeviceDetailPage() {
   return (
     <div className="page-shell space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
         <div className="space-y-1">
           <Link
             href="/dashboard/devices"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             <ArrowLeft size={14} /> Back to My Devices
           </Link>
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-xl sm:text-[28px] font-semibold mono tracking-tight text-zinc-900 dark:text-zinc-100">
+            <h1 className="text-xl sm:text-[28px] font-semibold mono tracking-tight text-[var(--text-primary)]">
               {id}
             </h1>
             <StatusDot status={isOnline ? "online" : "offline"} />
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-500 dark:text-[var(--text-secondary)]">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--text-secondary)]">
             <span className="inline-flex items-center gap-1">
               <Clock size={13} /> Last seen {freshness(lastOnline).label}
             </span>
@@ -555,7 +555,7 @@ export default function UserDeviceDetailPage() {
 
       {/* Live telemetry */}
       {freshness(live.updatedAt ?? lastOnline).stale && <div className="stale-banner" role="status">Sensor data is stale · updated {freshness(live.updatedAt ?? lastOnline).label}</div>}
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--border-subtle)] sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <MetricTile label="Temperature" value={live.temperature} unit="°C" trend={trendFor("temperature")} freshness={"Updated " + freshness(live.updatedAt ?? lastOnline).label} />
         <MetricTile label="Soil moisture" value={live.moisture} unit="%" trend={trendFor("moisture")} freshness={"Updated " + freshness(live.updatedAt ?? lastOnline).label} />
         <MetricTile label="pH" value={live.ph} unit="pH" trend={trendFor("ph")} freshness={"Updated " + freshness(live.updatedAt ?? lastOnline).label} />
@@ -582,8 +582,8 @@ export default function UserDeviceDetailPage() {
             onClick={() => setActiveTab(tab.key)}
             className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
               activeTab === tab.key
-                ? "border-emerald-600 text-emerald-600 dark:text-emerald-400"
-                : "border-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                ? "border-[var(--brand-primary)] text-[var(--brand-primary)]"
+                : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             {tab.label}
@@ -597,7 +597,7 @@ export default function UserDeviceDetailPage() {
           <div className="panel p-4 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">
                   Daily Sensor Trend
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)]">
@@ -668,7 +668,7 @@ export default function UserDeviceDetailPage() {
               />
               <button
                 onClick={() => setSelectedDate("")}
-                className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] text-xs font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
               >
                 All Dates
               </button>
@@ -689,7 +689,7 @@ export default function UserDeviceDetailPage() {
           <div className="overflow-x-auto">
             <table className="data-table text-xs mono">
               <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
+                <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                   <th className="py-2.5 px-3">Timestamp</th>
                   <th className="py-2.5 px-3">Temp (°C)</th>
                   <th className="py-2.5 px-3">Moisture (%)</th>
@@ -699,7 +699,7 @@ export default function UserDeviceDetailPage() {
                   <th className="py-2.5 px-3">Battery (%)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              <tbody className="divide-y divide-[var(--border-subtle)]">
                 {readings.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-8 text-center text-[var(--text-secondary)]">
@@ -736,7 +736,7 @@ export default function UserDeviceDetailPage() {
               <h2 className="text-base font-semibold">Daily Summaries</h2>
               <button
                 onClick={() => { exportDailySummariesCsv(dailySums, id, message => setToast({ message, tone: "error" })); if (dailySums.length) setToast({ message: "Daily summaries downloaded.", tone: "info" }); }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] text-xs font-semibold hover:bg-[var(--bg-subtle)] cursor-pointer"
               >
                 <FileSpreadsheet size={14} /> Export Daily CSV
               </button>
@@ -744,7 +744,7 @@ export default function UserDeviceDetailPage() {
             <div className="overflow-x-auto">
               <table className="data-table text-xs mono">
                 <thead>
-                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
+                  <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                     <th className="py-2.5 px-3">Date</th>
                   <th className="py-2.5 px-3">Avg Temp (°C)</th>
                   <th className="py-2.5 px-3">Avg Moisture (%)</th>
@@ -753,7 +753,7 @@ export default function UserDeviceDetailPage() {
                     <th className="py-2.5 px-3">Readings</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                <tbody className="divide-y divide-[var(--border-subtle)]">
                   {dailySums.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="py-8 text-center text-[var(--text-secondary)]">
@@ -786,7 +786,7 @@ export default function UserDeviceDetailPage() {
             <div className="overflow-x-auto">
               <table className="data-table text-xs mono">
                 <thead>
-                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
+                  <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                     <th className="py-2.5 px-3">Month</th>
                     <th className="py-2.5 px-3">Avg Temp (°C)</th>
                     <th className="py-2.5 px-3">Avg Moisture (%)</th>
@@ -794,7 +794,7 @@ export default function UserDeviceDetailPage() {
                     <th className="py-2.5 px-3">Readings</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                <tbody className="divide-y divide-[var(--border-subtle)]">
                   {monthlySums.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="py-8 text-center text-[var(--text-secondary)]">
@@ -832,7 +832,7 @@ export default function UserDeviceDetailPage() {
               <button
                 aria-label="Close export dialog"
                 onClick={() => setExportOpen(false)}
-                className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-zinc-600 cursor-pointer"
+                className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -846,8 +846,8 @@ export default function UserDeviceDetailPage() {
                     onClick={() => setExportType(t)}
                     className={`flex-1 py-2 rounded-lg text-xs font-semibold capitalize border cursor-pointer ${
                       exportType === t
-                        ? "bg-emerald-600 text-white border-emerald-600"
-                        : "border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-[var(--text-secondary)]"
+                        ? "bg-[var(--brand-primary)] text-white dark:text-[#111713] border-[var(--brand-primary)]"
+                        : "border-[var(--border-subtle)] text-[var(--text-secondary)]"
                     }`}
                   >
                     {t}
@@ -858,7 +858,7 @@ export default function UserDeviceDetailPage() {
               {exportType !== "all" && (
                 <div className="grid grid-cols-1 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-zinc-500 mb-1">
+                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
                       {exportType === "specific" ? "Date" : "Start Date"}
                     </label>
                     <input
@@ -870,7 +870,7 @@ export default function UserDeviceDetailPage() {
                   </div>
                   {exportType === "range" && (
                     <div>
-                      <label className="block text-xs font-medium text-zinc-500 mb-1">
+                      <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
                         End Date
                       </label>
                       <input
@@ -888,7 +888,7 @@ export default function UserDeviceDetailPage() {
             <div className="flex justify-end gap-2 pt-2">
               <button
                 onClick={() => setExportOpen(false)}
-                className="px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-lg border border-[var(--border-subtle)] text-xs font-semibold cursor-pointer"
               >
                 Cancel
               </button>

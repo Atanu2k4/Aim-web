@@ -32,11 +32,11 @@ export default function TopNavbar({
   const initial = (displayName || userEmail || "U").charAt(0).toUpperCase();
 
   return (
-    <header className="h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6">
+    <header className="h-16 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] sticky top-0 z-30 flex items-center justify-between px-4 sm:px-8">
       <div className="flex items-center gap-3">
         <button
           onClick={onOpenMobileSidebar}
-          className="md:hidden flex h-11 w-11 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+          className="md:hidden flex h-11 w-11 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
           aria-label="Open menu"
         >
           <Menu size={18} />
@@ -45,9 +45,9 @@ export default function TopNavbar({
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm font-medium">
           <Link
             href="/dashboard"
-            className="text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
           >
-            Saaya
+            AIM
           </Link>
           {segments.length > 0 && (
             <ChevronRight size={14} className="text-zinc-300 dark:text-zinc-600" />
@@ -84,7 +84,7 @@ export default function TopNavbar({
       <div className="flex items-center gap-2.5">
         <button
           onClick={onToggleTheme}
-          className="flex h-11 w-11 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+          className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
           title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
           aria-label="Toggle theme"
         >
@@ -93,7 +93,7 @@ export default function TopNavbar({
 
         <Link
           href="/dashboard/account"
-          className="flex h-11 w-11 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs font-bold mono"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-bold"
           title={userEmail || "Account"}
         >
           {initial}
