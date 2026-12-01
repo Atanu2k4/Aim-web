@@ -31,7 +31,7 @@ export default function HomePage() {
           priority
         />
         <span className="text-sm text-emerald-400 font-medium">
-          Loading Saaya User Portal...
+          Loading AIM...
         </span>
       </div>
     </div>

@@ -1,9 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Smartphone, UserCircle, LogOut, X } from "lucide-react";
+import { LayoutGrid, LogOut, Menu, RadioTower, UserRound, X } from "lucide-react";
 
 interface SidebarProps {
   onLogout: () => void;
@@ -13,126 +14,42 @@ interface SidebarProps {
   onCloseMobile?: () => void;
 }
 
-export default function Sidebar({
-  onLogout,
-  userEmail,
-  displayName,
-  isMobileOpen = false,
-  onCloseMobile,
-}: SidebarProps) {
+export default function Sidebar({ onLogout, userEmail, displayName, isMobileOpen = false, onCloseMobile }: SidebarProps) {
   const pathname = usePathname();
-
+  const [collapsed, setCollapsed] = useState(false);
   const navItems = [
-    { name: "Overview", path: "/dashboard", icon: LayoutDashboard },
-    { name: "My Devices", path: "/dashboard/devices", icon: Smartphone },
-    { name: "Account", path: "/dashboard/account", icon: UserCircle },
+    { name: "Overview", path: "/dashboard", icon: LayoutGrid },
+    { name: "My devices", path: "/dashboard/devices", icon: RadioTower },
+    { name: "Account", path: "/dashboard/account", icon: UserRound },
   ];
 
-  const content = (
-    <div className="flex flex-col h-full justify-between p-3 bg-[var(--bg-surface)] border-r border-[var(--border-subtle)]">
-      <div>
-        {/* Brand Header */}
-        <div className="flex items-center justify-between px-2 py-3 mb-5">
-          <Link href="/dashboard" className="flex items-center gap-3" onClick={onCloseMobile}>
-            <Image
-              src="/HV_logo_TM_nobg.png"
-              alt="Harit Vikas"
-              width={36}
-              height={36}
-              className="w-9 h-9 object-contain"
-            />
-            <div className="flex flex-col leading-snug">
-              <span className="font-bold text-base tracking-tight text-zinc-900 dark:text-zinc-100">
-                Saaya
-              </span>
-              <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                User Portal
-              </span>
-            </div>
-          </Link>
-
-          {onCloseMobile && (
-            <button
-              onClick={onCloseMobile}
-                className="md:hidden flex h-11 w-11 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-              aria-label="Close menu"
-            >
-              <X size={18} />
-            </button>
-          )}
-        </div>
-
-        {/* Navigation */}
-        <div className="space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive =
-              pathname === item.path ||
-              (item.path !== "/dashboard" && pathname.startsWith(item.path));
-
-            return (
-              <Link
-                key={item.path}
-                href={item.path}
-                onClick={onCloseMobile}
-                className={`flex min-h-11 items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-150 ${
-                  isActive
-                    ? "bg-[var(--brand-subtle)] text-[var(--brand-primary)] font-semibold"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-                }`}
-              >
-                <Icon
-                  size={18}
-                  className={
-                    isActive
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-zinc-400 dark:text-zinc-500"
-                  }
-                />
-                <span>{item.name}</span>
-              </Link>
-            );
-          })}
-        </div>
+  const content = <div className="aim-sidebar-inner">
+    <div>
+      <div className="aim-sidebar-brand">
+        <Link href="/dashboard" className="aim-brand-link" onClick={onCloseMobile} aria-label="AIM overview">
+          <Image src="/HV_logo_TM_nobg.png" alt="" width={38} height={38} className="aim-brand-logo" priority />
+          <span className="aim-brand-word">AIM</span>
+        </Link>
+        <button type="button" onClick={() => setCollapsed(value => !value)} className="aim-sidebar-toggle hidden md:grid" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}><Menu size={19}/></button>
+        {isMobileOpen && onCloseMobile && <button onClick={onCloseMobile} className="aim-sidebar-close md:hidden" aria-label="Close menu"><X size={18}/></button>}
       </div>
-
-      {/* Footer */}
-      <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5">
-        <div className="px-2.5 py-2 flex flex-col">
-          <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate">
-            {displayName || "User"}
-          </span>
-          <span className="text-xs text-zinc-400 truncate mt-0.5">
-            {userEmail || ""}
-          </span>
-        </div>
-
-        <button
-          onClick={onLogout}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors cursor-pointer"
-        >
-          <LogOut size={14} />
-          <span>Sign Out</span>
-        </button>
-      </div>
+      <div className="aim-workspace-label">WORKSPACE</div>
+      <nav aria-label="Main navigation" className="aim-sidebar-nav">
+        {navItems.map(item => {
+          const Icon = item.icon;
+          const active = pathname === item.path || (item.path !== "/dashboard" && pathname.startsWith(item.path));
+          return <Link key={item.path} href={item.path} onClick={onCloseMobile} aria-label={item.name} title={collapsed ? item.name : undefined} aria-current={active ? "page" : undefined} className={`aim-nav-link ${active ? "is-active" : ""}`}><Icon size={18} strokeWidth={1.8}/><span className="aim-nav-label">{item.name}</span></Link>;
+        })}
+      </nav>
     </div>
-  );
+    <div className="aim-sidebar-footer">
+      <div className="aim-sidebar-profile"><span className="aim-avatar">{(displayName || userEmail || "A").charAt(0).toUpperCase()}</span><span className="aim-profile-details min-w-0"><strong className="block truncate">{displayName || "User"}</strong><small className="block truncate">{userEmail || "AIM workspace"}</small></span></div>
+      <button onClick={onLogout} className="aim-signout" aria-label="Sign out" title={collapsed ? "Sign out" : undefined}><LogOut size={16}/><span className="aim-signout-label">Sign out</span></button>
+    </div>
+  </div>;
 
-  return (
-    <>
-      <aside className="hidden md:block w-52 shrink-0 h-screen sticky top-0">
-        {content}
-      </aside>
-
-      {isMobileOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/60"
-            onClick={onCloseMobile}
-          />
-          <aside className="relative w-64 max-w-[80vw] h-full z-10">{content}</aside>
-        </div>
-      )}
-    </>
-  );
+  return <>
+    <aside className={`aim-sidebar hidden md:block ${collapsed ? "is-collapsed" : ""}`}>{content}</aside>
+    {isMobileOpen && <div className="fixed inset-0 z-50 md:hidden flex"><button className="fixed inset-0 bg-black/60" aria-label="Close menu" onClick={onCloseMobile}/><aside className="aim-sidebar relative z-10 h-full w-64">{content}</aside></div>}
+  </>;
 }

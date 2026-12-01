@@ -3,8 +3,8 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 
 export const metadata: Metadata = {
-  title: "Saaya User Portal | Harit Vikas",
-  description: "Monitor your assigned Harit Vikas Saaya IoT soil & environmental devices in real time.",
+  title: "AIM | Harit Vikas",
+  description: "Monitor your assigned Harit Vikas AIM soil and environmental devices in real time.",
 };
 
 export default function RootLayout({

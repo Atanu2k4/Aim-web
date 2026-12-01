@@ -1,21 +1,21 @@
 :root {
-  --font-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font-sans: "AIM Sans", "Noto Sans", sans-serif;
+  --font-mono: "AIM Sans", "Noto Sans", sans-serif;
   --text-12: 12px; --text-14: 14px; --text-16: 16px; --text-20: 20px; --text-28: 28px;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
-  --radius-6: 6px; --radius-8: 8px; --shadow-menu: 0 8px 24px rgba(29, 36, 30, .12);
-  --bg-canvas: #f6f7f3; --bg-surface: #fff; --bg-subtle: #f2f4ef; --bg-muted: #e9ece5;
-  --text-primary: #17221a; --text-secondary: #4f5c52; --text-tertiary: #4f5c52;
-  --border-subtle: #dce2d9; --border-strong: #aebbb0;
-  --brand-primary: #176546; --brand-hover: #104d35; --brand-subtle: #e8f3ec; --brand-border: #abd0b6; --focus: #227f59;
+  --radius-6: 12px; --radius-8: 20px; --shadow-menu: 0 14px 35px rgba(29, 36, 30, .12);
+  --bg-canvas: #f7f8f6; --bg-surface: #fff; --bg-subtle: #f3f5f2; --bg-muted: #e9eeea;
+  --text-primary: #18211c; --text-secondary: #657169; --text-tertiary: #657169;
+  --border-subtle: #e2e7e1; --border-strong: #bdc8bf;
+  --brand-primary: #207d59; --brand-hover: #176447; --brand-subtle: #e8f4ed; --brand-border: #abd0b6; --focus: #227f59;
   --online-text: #176546; --online-bg: #e8f3ec; --offline-text: #a43e36; --offline-bg: #faebe8;
   --warning-text: #805418; --warning-bg: #fff4df; --warning-border: #e7c98d;
   --chart-axis-text: #4f5c52; --chart-grid: #dce2d9; --calendar-scheme: light;
 }
 [data-theme="dark"] {
-  --bg-canvas: #111713; --bg-surface: #19221b; --bg-subtle: #222d25; --bg-muted: #2a372e;
-  --text-primary: #f2f5ef; --text-secondary: #b7c5b9; --text-tertiary: #b7c5b9;
-  --border-subtle: #334238; --border-strong: #657a69;
+  --bg-canvas: #101511; --bg-surface: #1d241f; --bg-subtle: #252d27; --bg-muted: #303a32;
+  --text-primary: #f1f5f1; --text-secondary: #b7c4ba; --text-tertiary: #b7c4ba;
+  --border-subtle: #354139; --border-strong: #6e8073;
   --brand-primary: #71c79a; --brand-hover: #91d7ae; --brand-subtle: #1a3b29; --brand-border: #36694b; --focus: #91d7ae;
   --online-text: #91d7ae; --online-bg: #1a3b29; --offline-text: #f2a89e; --offline-bg: #492923;
   --warning-text: #f1cc89; --warning-bg: #42351e; --warning-border: #80642c;
