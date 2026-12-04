@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { landingBrand } from "@/lib/landingTranslations";
 
 export const metadata: Metadata = {
-  title: "AIM | Harit Vikas",
-  description: "Monitor your assigned Harit Vikas AIM soil and environmental devices in real time.",
+  title: landingBrand.fullName,
+  description: "Explore AIM by Harit Vikas: live soil and environmental readings, field trends, device health, and GPS location on your Saaya dashboard.",
 };
 
 export default function RootLayout({
