@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { BatteryLow, Check, ChevronDown, Download, Globe, Mail, MapPin, Menu, Radio, X } from "lucide-react";
 import { landingBrand, landingTranslations, type LandingLocale } from "@/lib/landingTranslations";
 
@@ -33,7 +34,13 @@ type Copy = typeof landingTranslations.en;
 type Localized<T extends keyof Copy> = Copy[T] | typeof landingTranslations.bn[T];
 
 function Brand() {
-  return <a className="landing-brand" href="#top" aria-label={`${landingBrand.fullName} home`}><Image className="landing-brand-logo" src="/HV_logo_TM_nobg.png" width={42} height={42} alt="" priority /><span className="brand-name">{landingBrand.name}<span className="brand-divider" /> <small>{landingBrand.byline}</small></span></a>;
+  const goHome = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (window.location.pathname !== "/") return;
+    event.preventDefault();
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  return <Link className="landing-brand" href="/" onClick={goHome} aria-label={`${landingBrand.fullName} home`}><Image className="landing-brand-logo" src="/HV_logo_TM_nobg.png" width={42} height={42} alt="" priority /><span className="brand-name">{landingBrand.name}<span className="brand-divider" /> <small>{landingBrand.byline}</small></span></Link>;
 }
 
 function LanguageDropdown({ locale, onSelect, label }: { locale: LandingLocale; onSelect: (next: LandingLocale) => void; label?: string }) {
